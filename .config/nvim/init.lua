@@ -12,10 +12,12 @@ vim.schedule(function()
     vim.opt.clipboard = 'unnamedplus'
 end)
 
--- Prefered colorscheme, wildcharm and desert are cool two
--- vim.cmd.colorscheme 'lunaperche'
--- vim.cmd.colorscheme 'wildcharm'
--- vim.cmd.colorscheme 'desert'
+-- vim.cmd.colorscheme 'default' -- Algo interesante
+-- vim.cmd.colorscheme 'catppuccin' -- meh
+-- vim.cmd.colorscheme 'desert' -- Buen candidato, pero...
+-- vim.cmd.colorscheme 'habamax' -- Esta padre
+-- vim.cmd.colorscheme 'lunaperche' -- Prometedor
+-- vim.cmd.colorscheme 'quiet' -- No tan minimo!!
 
 -- Show the cursorline
 vim.opt.cursorline = true
@@ -118,9 +120,6 @@ end ---@diagnostic disable-next-line: undefined-field
 vim.opt.rtp:prepend(lazypath)
 
 require('lazy').setup({
-    -- vim-sleuth
-    -- https://github.com/tpope/vim-sleuth.git
-    'tpope/vim-sleuth',
     -- gitsigns.nvim
     -- https://github.com/lewis6991/gitsigns.nvim
     {
@@ -140,9 +139,7 @@ require('lazy').setup({
             vim.keymap.set('n', '<Leader>gb', '<Cmd>:Gitsigns blame_line<CR>')
         end,
     },
-    -- nvim-jdtls
-    -- https://github.com/mfussenegger/nvim-jdtls
-    'mfussenegger/nvim-jdtls',
+    -- Mason and LSP config
     {
         'mason-org/mason-lspconfig.nvim',
         dependencies = {
@@ -234,14 +231,6 @@ require('lazy').setup({
             },
         },
         opts_extend = { 'sources.default', },
-    },
-    {
-        'folke/todo-comments.nvim',
-        event = 'VimEnter',
-        dependencies = { 'nvim-lua/plenary.nvim' },
-        opts = {
-            signs = false
-        }
     },
     {
         'idr4n/github-monochrome.nvim',
