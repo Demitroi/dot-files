@@ -40,6 +40,10 @@ vim.opt.linebreak = true
 -- Breakindent
 vim.opt.breakindent = true
 
+-- Borders
+vim.opt.winborder = 'single'
+vim.opt.pumborder = 'single'
+
 -- Set <Space> as the leader key
 vim.g.mapleader = ' '
 vim.g.maplocalleader = ' '
