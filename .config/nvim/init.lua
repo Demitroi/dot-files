@@ -105,150 +105,110 @@ vim.diagnostic.config({ virtual_text = true})
 vim.keymap.set('n', '-', ':edit %:h<CR>', { silent = true })
 
 -- Plugins section
--- Install lazy.nvim automatically
--- https://github.com/folke/lazy.nvim
--- Thanks to kickstart.nvim
--- https://github.com/nvim-lua/kickstart.nvim
-local lazypath = vim.fn.stdpath 'data' .. '/lazy/lazy.nvim'
-if not (vim.uv or vim.loop).fs_stat(lazypath) then
-    local lazyrepo = 'https://github.com/folke/lazy.nvim.git'
-    local out = vim.fn.system { 'git', 'clone', '--filter=blob:none', '--branch=stable', lazyrepo, lazypath }
-    if vim.v.shell_error ~= 0 then
-        error('Error cloning lazy.nvim:\n' .. out)
-    end
-end ---@diagnostic disable-next-line: undefined-field
-vim.opt.rtp:prepend(lazypath)
+-- Install and load plugins using Neovim's native package manager
+vim.pack.add({
+    -- Colorscheme
+    'https://github.com/idr4n/github-monochrome.nvim',
 
-require('lazy').setup({
-    -- gitsigns.nvim
-    -- https://github.com/lewis6991/gitsigns.nvim
-    {
-        'https://github.com/lewis6991/gitsigns.nvim',
-        config = function()
-            require('gitsigns').setup()
-            vim.cmd('Gitsigns toggle_current_line_blame')
-            -- Git diff
-            vim.keymap.set('n', '<Leader>gd', '<Cmd>:Gitsigns preview_hunk<CR>')
-            -- Git previous
-            vim.keymap.set('n', '[g', '<Cmd>:Gitsigns prev_hunk<CR>')
-            -- Git next
-            vim.keymap.set('n', ']g', '<Cmd>:Gitsigns next_hunk<CR>')
-            -- Git reset
-            vim.keymap.set('n', '<Leader>gr', '<Cmd>:Gitsigns reset_hunk<CR>')
-            -- Git blame
-            vim.keymap.set('n', '<Leader>gb', '<Cmd>:Gitsigns blame_line<CR>')
-        end,
+    -- Gitsigns
+    'https://github.com/lewis6991/gitsigns.nvim',
+
+    -- Mason & LSP Config
+    'https://github.com/mason-org/mason.nvim',
+    'https://github.com/neovim/nvim-lspconfig',
+    'https://github.com/mason-org/mason-lspconfig.nvim',
+
+    -- Completion & Snippets
+    'https://github.com/rafamadriz/friendly-snippets',
+    { src = 'https://github.com/Saghen/blink.cmp', version = 'v1' },
+})
+
+-- Colorscheme Configuration
+require('github-monochrome').setup({
+    styles = {
+        comments = { italic = false }, -- Disable italics in comments
     },
-    -- Mason and LSP config
-    {
-        'mason-org/mason-lspconfig.nvim',
-        dependencies = {
-            -- mason.nvim
-            -- https://github.com/mason-org/mason.nvim
-            {
-                'mason-org/mason.nvim',
-                opts = {},
-            },
-            -- nvim-lspconfig
-            -- https://github.com/neovim/nvim-lspconfig
-            'neovim/nvim-lspconfig',
-        },
-        config = function()
-            require("mason-lspconfig").setup({
-                ensure_installed = { 'cssls', 'jdtls', 'gopls', 'html', 'ts_ls', 'angularls', 'pyright', 'omnisharp' },
+})
+vim.cmd.colorscheme('github-monochrome-zenbones')
+
+
+-- Gitsigns Configuration & Keymaps
+require('gitsigns').setup()
+vim.cmd('Gitsigns toggle_current_line_blame')
+
+-- Git keymaps
+vim.keymap.set('n', '<Leader>gd', '<Cmd>Gitsigns preview_hunk<CR>', { desc = 'Git preview hunk' })
+vim.keymap.set('n', '[g', '<Cmd>Gitsigns prev_hunk<CR>', { desc = 'Git previous hunk' })
+vim.keymap.set('n', ']g', '<Cmd>Gitsigns next_hunk<CR>', { desc = 'Git next hunk' })
+vim.keymap.set('n', '<Leader>gr', '<Cmd>Gitsigns reset_hunk<CR>', { desc = 'Git reset hunk' })
+vim.keymap.set('n', '<Leader>gb', '<Cmd>Gitsigns blame_line<CR>', { desc = 'Git blame line' })
+
+
+-- Mason & LSP Setup
+require('mason').setup({})
+require('mason-lspconfig').setup({
+    ensure_installed = { 'cssls', 'jdtls', 'gopls', 'html', 'ts_ls', 'angularls',
+                         'pyright', 'omnisharp' },
+})
+
+-- Highlight references on LspAttach
+vim.api.nvim_create_autocmd('LspAttach', {
+    group = vim.api.nvim_create_augroup('kickstart-lsp-attach', { clear = true }),
+    callback = function(event)
+        local function client_supports_method(client, method, bufnr)
+            if vim.fn.has 'nvim-0.11' == 1 then
+                return client:supports_method(method, bufnr)
+            else
+                return client.supports_method(method, { bufnr = bufnr })
+            end
+        end
+
+        local client = vim.lsp.get_client_by_id(event.data.client_id)
+        if client and client_supports_method(client, vim.lsp.protocol.Methods.textDocument_documentHighlight, event.buf) then
+            local highlight_augroup = vim.api.nvim_create_augroup('kickstart-lsp-highlight', { clear = false })
+            vim.api.nvim_create_autocmd({ 'CursorHold', 'CursorHoldI' }, {
+                buffer = event.buf,
+                group = highlight_augroup,
+                callback = vim.lsp.buf.document_highlight,
             })
-            -- Highlight references
-            vim.api.nvim_create_autocmd('LspAttach', {
-                group = vim.api.nvim_create_augroup('kickstart-lsp-attach', { clear = true }),
-                callback = function(event)
 
-                    local function client_supports_method(client, method, bufnr)
-                        if vim.fn.has 'nvim-0.11' == 1 then
-                            return client:supports_method(method, bufnr)
-                        else
-                            return client.supports_method(method, { bufnr = bufnr })
-                        end
-                    end
+            vim.api.nvim_create_autocmd({ 'CursorMoved', 'CursorMovedI' }, {
+                buffer = event.buf,
+                group = highlight_augroup,
+                callback = vim.lsp.buf.clear_references,
+            })
 
-                    local client = vim.lsp.get_client_by_id(event.data.client_id)
-                    if client and client_supports_method(client, vim.lsp.protocol.Methods.textDocument_documentHighlight, event.buf) then
-                        local highlight_augroup = vim.api.nvim_create_augroup('kickstart-lsp-highlight', { clear = false })
-                        vim.api.nvim_create_autocmd({ 'CursorHold', 'CursorHoldI' }, {
-                            buffer = event.buf,
-                            group = highlight_augroup,
-                            callback = vim.lsp.buf.document_highlight,
-                        })
-
-                        vim.api.nvim_create_autocmd({ 'CursorMoved', 'CursorMovedI' }, {
-                            buffer = event.buf,
-                            group = highlight_augroup,
-                            callback = vim.lsp.buf.clear_references,
-                        })
-
-                        vim.api.nvim_create_autocmd('LspDetach', {
-                            group = vim.api.nvim_create_augroup('kickstart-lsp-detach', { clear = true }),
-                            callback = function(event2)
-                                vim.lsp.buf.clear_references()
-                                vim.api.nvim_clear_autocmds { group = 'kickstart-lsp-highlight', buffer = event2.buf }
-                            end,
-                        })
-                    end
+            vim.api.nvim_create_autocmd('LspDetach', {
+                group = vim.api.nvim_create_augroup('kickstart-lsp-detach', { clear = true }),
+                callback = function(event2)
+                    vim.lsp.buf.clear_references()
+                    vim.api.nvim_clear_autocmds { group = 'kickstart-lsp-highlight', buffer = event2.buf }
                 end,
             })
-        end,
-    },
-    {
-        -- blink.cmp
-        -- https://github.com/Saghen/blink.cmp
-        'saghen/blink.cmp',
-        dependencies = {
-            -- friendly-snippets
-            -- https://github.com/rafamadriz/friendly-snippets
-            'rafamadriz/friendly-snippets',
-        },
-        version = '1.*',
-        branch = 'v1',
-        opts = {
-            keymap = {
-                preset = 'default'
-            },
-            completion = {
-                documentation = {
-                    auto_show = false
-                }
-            },
-            sources = {
-                default = { 'lsp', 'path', 'snippets', 'buffer', },
-            },
-            fuzzy = {
-                implementation = 'lua',
-                sorts = {
-                    'exact',
-                    -- defaults
-                    'score',
-                    'sort_text',
-                },
-            },
-        },
-        opts_extend = { 'sources.default', },
-    },
-    {
-        'idr4n/github-monochrome.nvim',
-        lazy = false,
-        priority = 1000, -- Make sure to load this before all the other start plugins.
-        config = function()
-            ---@diagnostic disable-next-line: missing-fields
-            require('github-monochrome').setup {
-                styles = {
-                    comments = { italic = false }, -- Disable italics in comments
-                },
-            }
+        end
+    end,
+})
 
-            -- Load the colorscheme here.
-            -- Like many other themes, this one has different styles, and you could load
-            -- any other, such as 'tokyonight-storm', 'tokyonight-moon', or 'tokyonight-day'.
-            vim.cmd.colorscheme 'github-monochrome-zenbones'
-        end,
-    },
 
+-- Blink.cmp Completion Configuration
+require('blink.cmp').setup({
+    keymap = {
+        preset = 'default',
+    },
+    completion = {
+        documentation = {
+            auto_show = false,
+        },
+    },
+    sources = {
+        default = { 'lsp', 'path', 'snippets', 'buffer' },
+    },
+    fuzzy = {
+        implementation = 'lua',
+        sorts = {
+            'exact',
+            'score',
+            'sort_text',
+        },
+    },
 })
