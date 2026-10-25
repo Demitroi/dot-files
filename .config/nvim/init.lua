@@ -108,6 +108,9 @@ vim.keymap.set('n', '-', ':edit %:h<CR>', { silent = true })
 -- Plugins section
 -- Install and load plugins using Neovim's native package manager
 vim.pack.add({
+    -- Adjusts 'shiftwidth' and 'expandtab'
+    'https://github.com/tpope/vim-sleuth',
+
     -- Colorscheme
     'https://github.com/idr4n/github-monochrome.nvim',
 
