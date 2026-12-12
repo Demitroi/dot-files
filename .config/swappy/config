@@ -1,3 +1,3 @@
 [Default]
-save_dir=$HOME/Pictures
-save_filename_format=screenshot_%Y%m%d-%H%M%S_edit.png
+save_dir=$HOME/Pictures/Screenshots
+save_filename_format=%Y%m%d-%H%M%S_edit.png

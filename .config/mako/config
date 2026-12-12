@@ -3,5 +3,4 @@ text-color=#FFFFFF
 border-color=#D1CDCD
 max-history=15
 default-timeout=32400000
-ignore-timeout=1
 
