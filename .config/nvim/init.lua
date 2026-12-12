@@ -48,22 +48,8 @@ vim.opt.pumborder = 'single'
 vim.g.mapleader = ' '
 vim.g.maplocalleader = ' '
 
--- Buffer list
-vim.keymap.set('n', '<Leader>bl', '<Cmd>:buffers<CR>')
--- Buffer delete
-vim.keymap.set('n', '<Leader>bd', '<Cmd>:bdelete<CR>')
--- Open quickfix
-vim.keymap.set('n', '<Leader>co', '<Cmd>:copen<CR>')
--- Open locationlist
-vim.keymap.set('n', '<Leader>lo', '<Cmd>:lopen<CR>')
 -- Clear highlights by pressing <Esc> key
 vim.keymap.set('n', '<Esc>', '<Cmd>:nohlsearch<CR>')
--- Diagnostic quickfix show
-vim.keymap.set('n', '<Leader>ds', vim.diagnostic.open_float)
--- Toggle wrap
-vim.keymap.set('n', '<Leader>tw', '<Cmd>:set wrap!<CR>')
--- Toggle relative numbers
-vim.keymap.set('n', '<Leader>tl', '<Cmd>:set rnu!<CR>')
 
 -- Grep
 vim.keymap.set('n', '<Leader>lg', ":lexpr system('grep -rin '''' ') | lopen")
@@ -80,22 +66,6 @@ vim.keymap.set('n', '<Leader>cs', ":cexpr system('git status -s | awk '' { print
 -- Diagnostics
 vim.keymap.set('n', '<leader>cd', vim.diagnostic.setqflist)
 vim.keymap.set('n', '<leader>ld', vim.diagnostic.setloclist)
-
--- Move the focus between windows
-vim.keymap.set('n', '<C-h>', '<C-w><C-h>')
-vim.keymap.set('n', '<C-l>', '<C-w><C-l>')
-vim.keymap.set('n', '<C-j>', '<C-w><C-j>')
-vim.keymap.set('n', '<C-k>', '<C-w><C-k>')
-
--- Move windows
-vim.keymap.set("n", "<C-S-h>", "<C-w>H")
-vim.keymap.set("n", "<C-S-l>", "<C-w>L")
-vim.keymap.set("n", "<C-S-j>", "<C-w>J")
-vim.keymap.set("n", "<C-S-k>", "<C-w>K")
-
--- Create window splits
-vim.keymap.set('n', '<Leader>hs', '<Cmd>:split<CR>')
-vim.keymap.set('n', '<Leader>vs', '<Cmd>:vsplit<CR>')
 
 -- Lsp keymaps
 vim.keymap.set('n', 'grf', vim.lsp.buf.format)
@@ -138,7 +108,6 @@ vim.cmd.colorscheme('github-monochrome-zenbones')
 
 -- Gitsigns Configuration & Keymaps
 require('gitsigns').setup()
-vim.cmd('Gitsigns toggle_current_line_blame')
 
 -- Git keymaps
 vim.keymap.set('n', '<Leader>gd', '<Cmd>Gitsigns preview_hunk<CR>', { desc = 'Git preview hunk' })
@@ -189,10 +158,6 @@ vim.api.nvim_create_autocmd('LspAttach', {
                     vim.api.nvim_clear_autocmds { group = 'kickstart-lsp-highlight', buffer = event2.buf }
                 end,
             })
-        end
-        if client and client_supports_method(client, vim.lsp.protocol.Methods.textDocument_completion, event.buf) then
-            vim.lsp.completion.enable(true, client.id, event.buf, { autotrigger = true })
-            vim.cmd(":set completeopt+=noselect")
         end
     end,
 })
