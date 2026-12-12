@@ -28,8 +28,6 @@ set breakindent
 set incsearch
 set hlsearch
 
-:colorscheme lunaperche
-
 " Set Neovim-style cursor behavior in standard Vim
 let &t_SI = "\e[6 q" " Insert mode: Vertical bar (I-beam)
 let &t_SR = "\e[4 q" " Replace mode: Underline
