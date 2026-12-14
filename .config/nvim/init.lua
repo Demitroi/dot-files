@@ -18,6 +18,10 @@ end)
 -- vim.cmd.colorscheme 'habamax' -- Esta padre
 -- vim.cmd.colorscheme 'lunaperche' -- Prometedor
 -- vim.cmd.colorscheme 'quiet' -- No tan minimo!!
+-- vim.cmd.colorscheme 'retrobox' -- Me gusta, pero tiene un no se que
+-- vim.cmd.colorscheme 'unokai' -- Prometedor pero los hover son horribles
+
+vim.cmd.colorscheme('retrobox')
 
 -- Show the cursorline
 vim.opt.cursorline = true
@@ -82,29 +86,12 @@ vim.keymap.set('n', '-', ':edit %:h<CR>', { silent = true })
 -- Plugins section
 -- Install and load plugins using Neovim's native package manager
 vim.pack.add({
-    -- Adjusts 'shiftwidth' and 'expandtab'
-    'https://github.com/tpope/vim-sleuth',
-
-    -- Colorscheme
-    'https://github.com/idr4n/github-monochrome.nvim',
-
     -- Gitsigns
     'https://github.com/lewis6991/gitsigns.nvim',
 
-    -- Mason & LSP Config
-    'https://github.com/mason-org/mason.nvim',
+    -- LSP Config
     'https://github.com/neovim/nvim-lspconfig',
-    'https://github.com/mason-org/mason-lspconfig.nvim',
 })
-
--- Colorscheme Configuration
-require('github-monochrome').setup({
-    styles = {
-        comments = { italic = false }, -- Disable italics in comments
-    },
-})
-vim.cmd.colorscheme('github-monochrome-zenbones')
-
 
 -- Gitsigns Configuration & Keymaps
 require('gitsigns').setup()
@@ -117,17 +104,37 @@ vim.keymap.set('n', '<Leader>gr', '<Cmd>Gitsigns reset_hunk<CR>', { desc = 'Git 
 vim.keymap.set('n', '<Leader>gb', '<Cmd>Gitsigns blame_line<CR>', { desc = 'Git blame line' })
 
 
--- Mason & LSP Setup
-require('mason').setup({})
-require('mason-lspconfig').setup({
-    ensure_installed = { 'cssls', 'jdtls', 'gopls', 'html', 'ts_ls', 'angularls',
-                         'pyright', 'omnisharp' },
-})
+-- https://github.com/eclipse-jdtls/eclipse.jdt.ls
+-- https://download.eclipse.org/jdtls/milestones
+vim.lsp.enable('jdtls')
+
+-- https://github.com/golang/tools/tree/master/gopls
+-- https://go.dev/gopls/
+vim.lsp.enable('gopls')
+
+-- https://github.com/angular/angular/tree/main/vscode-ng-language-service
+-- https://angular.dev/tools/language-service
+-- https://www.npmjs.com/package/@angular/language-server
+vim.lsp.enable('angularls')
+
+-- https://github.com/typescript-language-server/typescript-language-server
+-- https://www.npmjs.com/package/typescript-language-server
+vim.lsp.enable('ts_ls')
+
+-- https://github.com/microsoft/pyright
+-- https://microsoft.github.io/pyright/#/
+-- https://www.npmjs.com/package/pyright
+vim.lsp.enable('pyright')
 
 -- Highlight references on LspAttach
 vim.api.nvim_create_autocmd('LspAttach', {
     group = vim.api.nvim_create_augroup('kickstart-lsp-attach', { clear = true }),
     callback = function(event)
+
+        -- Disable lsp syntax highlight
+        local lsp = vim.lsp.get_client_by_id(event.data.client_id)
+        if lsp then lsp.server_capabilities.semanticTokensProvider = nil end
+
         local function client_supports_method(client, method, bufnr)
             if vim.fn.has 'nvim-0.11' == 1 then
                 return client:supports_method(method, bufnr)
